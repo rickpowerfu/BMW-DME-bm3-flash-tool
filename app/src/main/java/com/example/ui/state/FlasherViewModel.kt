@@ -254,6 +254,46 @@ class FlasherViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun openTool32Inpa() {
+        _uiState.update { it.copy(secondaryScreen = SecondaryScreen.Tool32Inpa) }
+    }
+
+    fun openEsysPrep() {
+        _uiState.update { it.copy(secondaryScreen = SecondaryScreen.EsysPrep) }
+    }
+
+    suspend fun executeDiagnosticUds(targetAddress: Int, request: ByteArray, label: String): ByteArray {
+        val cfg = _uiState.value.config.copy(targetAddress = targetAddress)
+        appendFrame(
+            FrameDirection.TX,
+            "DIAG-0x${String.format("%02X", targetAddress)}",
+            HsfzCodec.toHexString(request, 20),
+            label
+        )
+        return udsClient.sendRaw(cfg, request)
+    }
+
+    fun recordDiagnosticLog(opType: String, itemName: String, summary: String, isError: Boolean) {
+        val conn = _uiState.value.connectionState as? ConnectionState.Connected ?: return
+        viewModelScope.launch {
+            repository.insertLog(
+                FlashLogEntity(
+                    operationType = opType,
+                    mapName = itemName,
+                    vin = _uiState.value.ecuInfo.vin,
+                    dmeFamily = _uiState.value.ecuInfo.dmeFamily,
+                    gatewayIp = conn.gatewayIp,
+                    protocol = conn.protocol.name,
+                    durationMs = 0L,
+                    bytesTransferred = 0L,
+                    status = if (isError) "FAILED" else "SUCCESS",
+                    isSimulated = conn.isSimulated,
+                    summary = summary
+                )
+            )
+        }
+    }
+
     fun selectEdiabasProfile(profile: EdiabasDmeProfile) {
         _uiState.update { it.copy(selectedEdiabasProfile = profile) }
     }

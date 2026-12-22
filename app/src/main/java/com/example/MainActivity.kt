@@ -164,6 +164,33 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
+            // Zero-permission SAF launchers for E-Sys / PSdZData XML files
+            var pendingXmlImportTarget by remember { mutableStateOf<String?>(null) }
+            val importXmlLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.OpenDocument()
+            ) { uri ->
+                val target = pendingXmlImportTarget
+                pendingXmlImportTarget = null
+                if (uri != null) {
+                    when (target) {
+                        "component" -> esysPrepViewModel.importComponentXml(uri)
+                        "cvnpos" -> esysPrepViewModel.importCvnPosXml(uri)
+                        "svt" -> esysPrepViewModel.importSvtIstXml(uri)
+                    }
+                }
+            }
+
+            var pendingXmlExportPayload by remember { mutableStateOf<Pair<String, String>?>(null) }
+            val exportXmlLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.CreateDocument("application/xml")
+            ) { uri ->
+                val payload = pendingXmlExportPayload
+                pendingXmlExportPayload = null
+                if (uri != null && payload != null) {
+                    esysPrepViewModel.exportXmlToUri(payload.second, uri, payload.first)
+                }
+            }
+
             val snackbarHostState = remember { SnackbarHostState() }
             LaunchedEffect(uiState.snackbarMessage) {
                 val msg = uiState.snackbarMessage ?: return@LaunchedEffect
