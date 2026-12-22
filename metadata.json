@@ -1,0 +1,6 @@
+{
+  "name": "BimmerFlash",
+  "description": "BMW DME ENET (HSFZ/DoIP) ECU map flasher, binary checksum inspector, hex viewer, and diagnostic console",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
